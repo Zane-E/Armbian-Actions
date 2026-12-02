@@ -88,7 +88,7 @@ sed -i '/"--env" "TERM=\${TERM}"/a\		"--env" "TZ=${TZ:-Asia/Shanghai}"' lib/func
 sed -i '252{/else/s/^/#/}' lib/functions/cli/utils-cli.sh
 sed -i '253{/display_alert/s/^/#/}' lib/functions/cli/utils-cli.sh
 sed -i '272{/display_alert/s/^/#/}' lib/functions/cli/utils-cli.sh
-sed -i '384{/display_alert/s/^/#/}' lib/functions/main/config-prepare.sh
+sed -i '386{/display_alert/s/^/#/}' lib/functions/main/config-prepare.sh
 sed -i '58{/display_alert/s/^/#/}' lib/functions/general/git-oras-tree.sh
 sed -i '/display_alert "ORAS manifest fetch error"/c\		:' lib/functions/general/oci-oras.sh
 [ ! -d userpatches/extensions ] && mkdir -p userpatches/extensions
