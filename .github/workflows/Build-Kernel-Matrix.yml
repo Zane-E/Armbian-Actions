@@ -25,7 +25,7 @@ jobs:
       count: ${{ steps.matrix.outputs.count }}
       max_parallel: ${{ steps.matrix.outputs.max_parallel }}
     steps:
-      - name: Build matrix
+      - name: Build Matrix
         id: matrix
         env:
           LINUX_FAMILY_INPUT: ${{ inputs.LinuxFamily }}
@@ -68,7 +68,7 @@ jobs:
               print(f"max_parallel={max_parallel}", file=fh)
           PY
 
-      - name: Show matrix
+      - name: Show Matrix
         run: |
           echo "Build combinations: ${{ steps.matrix.outputs.count }}"
           echo "Max parallel: ${{ steps.matrix.outputs.max_parallel }}"
@@ -88,7 +88,7 @@ jobs:
     env:
       BRANCH: ${{ matrix.branch }}
     steps:
-      - name: Record start time
+      - name: Record Start Time
         run: |
           echo "START_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> "${GITHUB_ENV}"
           echo "LinuxFamily: ${{ matrix.linux_family }}"
@@ -97,7 +97,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Initialization environment
+      - name: Initialization Environment
         id: init
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -117,7 +117,7 @@ jobs:
           sudo rm -rf ~/{.cargo,.dotnet,.rustup}
           sudo ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime
 
-      - name: Create simulated physical disk
+      - name: Create Simulated Physical Disk
         id: disk
         run: |
           mnt_size=$(expr $(df -h /mnt | tail -1 | awk '{print $4}' | sed 's/[[:alpha:]]//g' | sed 's/\..*//') - 1)
@@ -165,14 +165,14 @@ jobs:
           ip -br a
           curl -s --max-time 5 https://ipinfo.io | grep -E "ip|city|region|country|org" || true
 
-      - name: Download source code
+      - name: Download Source Code
         working-directory: /mnt/workdir
         run: |
           df -hT ${PWD}
           git clone -q --single-branch --depth=1 --branch=main https://github.com/armbian/build.git build
           ln -sf /mnt/workdir/build ${GITHUB_WORKSPACE}/build
 
-      - name: Apply patches
+      - name: Apply Patches
         working-directory: /mnt/workdir/build
         run: |
           "${GITHUB_WORKSPACE}/scripts/apply_patches.sh"
@@ -236,7 +236,7 @@ jobs:
           tar -tzf "../kernel-${KERNEL_VERSION}-${LINUX_FAMILY}.tar.gz" > /dev/null || { echo "Failed to verify tar.gz file"; exit 1; }
           echo "TARGET_FILE=kernel-${KERNEL_VERSION}-${LINUX_FAMILY}.tar.gz" >> "${GITHUB_ENV}"
 
-      - name: Upload Kernel to Release
+      - name: Upload Kernel To Release
         uses: ophub/upload-to-releases@main
         with:
           tag: "Kernel-${{ env.LINUX_FAMILY }}"
@@ -256,7 +256,7 @@ jobs:
         run: |
           "${GITHUB_WORKSPACE}/scripts/sha256.sh"
 
-      - name: Upload SHA256 to Release
+      - name: Upload SHA256 To Release
         uses: ophub/upload-to-releases@main
         with:
           tag: "Kernel-${{ env.LINUX_FAMILY }}"
@@ -282,7 +282,7 @@ jobs:
           echo "Workflow duration: ${duration} seconds"
           echo "DURATION=${duration}" >> "${GITHUB_ENV}"
 
-      - name: Telegram notification
+      - name: Telegram Notification
         run: |
           HOURS=$(( ${{ env.DURATION }} / 3600 ))
           MINUTES=$(( ( ${{ env.DURATION }} % 3600 ) / 60 ))
@@ -313,7 +313,7 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete releases and workflows runs
+      - name: Delete Releases And Workflows Runs
         uses: ophub/delete-releases-workflows@main
         with:
           delete_releases: false

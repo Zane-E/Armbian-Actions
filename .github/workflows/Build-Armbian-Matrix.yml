@@ -89,7 +89,7 @@ jobs:
       count: ${{ steps.matrix.outputs.count }}
       max_parallel: ${{ steps.matrix.outputs.max_parallel }}
     steps:
-      - name: Build matrix
+      - name: Build Matrix
         id: matrix
         env:
           BOARD_INPUT: ${{ inputs.BOARD }}
@@ -123,7 +123,7 @@ jobs:
               print(f"max_parallel={max_parallel}", file=fh)
           PY
 
-      - name: Show matrix
+      - name: Show Matrix
         run: |
           echo "Build combinations: ${{ steps.matrix.outputs.count }}"
           echo "Max parallel: ${{ steps.matrix.outputs.max_parallel }}"
@@ -147,7 +147,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Initialization environment
+      - name: Initialization Environment
         id: init
         env:
           DEBIAN_FRONTEND: noninteractive
@@ -167,7 +167,7 @@ jobs:
           sudo rm -rf ~/{.cargo,.dotnet,.rustup}
           sudo ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime
 
-      - name: Create simulated physical disk
+      - name: Create Simulated Physical Disk
         id: disk
         run: |
           mnt_size=$(expr $(df -h /mnt | tail -1 | awk '{print $4}' | sed 's/[[:alpha:]]//g' | sed 's/\..*//') - 1)
@@ -215,14 +215,14 @@ jobs:
           ip -br a
           curl -s --max-time 5 https://ipinfo.io | grep -E "ip|city|region|country|org" || true
 
-      - name: Download source code
+      - name: Download Source Code
         working-directory: /mnt/workdir
         run: |
           df -hT ${PWD}
           git clone -q --single-branch --depth=1 --branch=main https://github.com/armbian/build.git build
           ln -sf /mnt/workdir/build ${GITHUB_WORKSPACE}/build
 
-      - name: Apply patches
+      - name: Apply Patches
         if: ${{ inputs.APPLY_PATCHES == 'yes' }}
         working-directory: /mnt/workdir/build
         run: |
@@ -248,7 +248,7 @@ jobs:
           echo "CURRENT_YEAR_MONTH=$(date +'%Y.%m')" >> "${GITHUB_ENV}"
           echo "CURRENT_YEAR_MONTH: $(date +'%Y.%m')"
 
-      - name: Upload Image to Release
+      - name: Upload Image To Release
         uses: ophub/upload-to-releases@main
         with:
           tag: "Armbian-${{ matrix.release }}-${{ env.CURRENT_YEAR_MONTH }}"
@@ -307,7 +307,7 @@ jobs:
           echo "Compressed matching files to ${{ env.VERSION }}_${{ matrix.board }}_${{ matrix.release }}_${{ matrix.branch }}.tar.gz"
           tar -tzf "../${{ env.VERSION }}_${{ matrix.board }}_${{ matrix.release }}_${{ matrix.branch }}.tar.gz" > /dev/null || { echo "Failed to verify tar.gz file"; exit 1; }
 
-      - name: Upload Debs to Release
+      - name: Upload Debs To Release
         if: ${{ inputs.UPLOAD_DEB_PACKAGES == 'yes' }}
         uses: ophub/upload-to-releases@main
         with:
@@ -351,7 +351,7 @@ jobs:
           tar -tzf "../kernel-${{ env.KERNEL_VERSION }}-${{ env.LINUX_FAMILY }}.tar.gz" > /dev/null || { echo "Failed to verify tar.gz file"; exit 1; }
           echo "TARGET_FILE=kernel-${KERNEL_VERSION}-${LINUX_FAMILY}.tar.gz" >> "${GITHUB_ENV}"
 
-      - name: Upload Kernel to Release
+      - name: Upload Kernel To Release
         if: ${{ inputs.UPLOAD_DEB_PACKAGES == 'yes' }}
         uses: ophub/upload-to-releases@main
         with:
@@ -373,7 +373,7 @@ jobs:
         run: |
           "${GITHUB_WORKSPACE}/scripts/sha256.sh"
 
-      - name: Upload SHA256 to Release
+      - name: Upload SHA256 To Release
         if: ${{ inputs.UPLOAD_DEB_PACKAGES == 'yes' }}
         uses: ophub/upload-to-releases@main
         with:
@@ -398,7 +398,7 @@ jobs:
     permissions:
       actions: write
     steps:
-      - name: Delete releases and workflows runs
+      - name: Delete Releases And Workflows Runs
         uses: ophub/delete-releases-workflows@main
         with:
           delete_releases: false
