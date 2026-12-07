@@ -186,6 +186,35 @@ jobs:
           sudo chown -R ${USER}:${USER} /mnt/workdir
           df -Th
 
+      - name: Show Detailed Runner Hardware Info
+        run: |
+          echo "==================== 1. 系统与内核 ===================="
+          uname -a
+          cat /etc/os-release | grep -E "PRETTY_NAME|VERSION="
+          
+          echo -e "\n==================== 2. 宿主机/虚拟化机型 ===================="
+          sudo dmidecode -t system 2>/dev/null | grep -E "Manufacturer|Product Name|Version" || echo "无法读取 DMI 信息 (常见于部分 ARM64 虚拟机)"
+          systemd-detect-virt || true
+
+          echo -e "\n==================== 3. CPU 详细信息 ===================="
+          lscpu
+          echo "物理核心与线程数: $(nproc) vCPU"
+
+          echo -e "\n==================== 4. 内存与 Swap ===================="
+          free -h
+          sudo dmidecode -t memory 2>/dev/null | grep -E "Size:|Type:|Speed:" | grep -v "No Module Installed" || true
+
+          echo -e "\n==================== 5. 磁盘与分区 ===================="
+          lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+          df -hT
+
+          echo -e "\n==================== 6. PCI 设备与显卡 ===================="
+          lspci 2>/dev/null || echo "无 PCI 设备或未安装 pciutils"
+
+          echo -e "\n==================== 7. 网络与公网出口 ===================="
+          ip -br a
+          curl -s --max-time 5 https://ipinfo.io | grep -E "ip|city|region|country|org" || true
+
       - name: Download source code
         working-directory: /mnt/workdir
         run: |
